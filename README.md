@@ -1,8 +1,105 @@
-# IoT-based Aeration for Optimal MFC Energy Generation & Wastewater Treatment Using Reinforcement Learning
-**Abstract:**  This study investigates Microbial Fuel Cells’ (MFC) efficiency in generating electricity from wastewater, utilizing a novel IoT-based AI-aeration control system with reinforcement learning (RL). Due to inadequate aeration control, existing methodologies lack efficient electricity generation, leading to either excessive electricity consumption for aeration or hindered generation. A cost-effective Raspberry Pi and IoT system, capable of real-time data tracking, including temperature, humidity, pH, and voltage, was developed while harnessing renewable energy from the MFC. Constructed a two-chamber MFC with aeration operated by relay. Data was collected over multiple trials spanning four months, and stored in a Google Firebase database. An RL model, utilizing a long short-term memory (LSTM) approach, was devised to optimize aeration control for electricity production. My training and experience in programming, research, science fairs, and competitions over the last five years have helped me conduct research. A statistical independent t-test confirmed a significant difference between AI-driven and non-AI-driven aeration. AI-driven aeration exhibited a 17% increase in average voltage output and a 33.33% reduction in aeration time. The Average Reward of the RL model of +16.14, confirms voltage stability and the AI model optimizes electricity generation, affirming the system's robust performance. Contrary to my expectation, the AI-driven aeration system was equally stable as the non-AI-controlled system which could be due to microbial adaptations. The results indicate the effectiveness of using aeration control for improved electricity production. This study presents a novel, cost-effective AI solution for intermittently aerating the MFC, promising electricity generation efficiency in wastewater treatment applications.
+# AI-Controlled Aeration for Microbial Fuel Cells
 
-# Circuit Diagram
-![image](https://github.com/user-attachments/assets/6231cb57-40c1-41dc-ab30-5c61c2e49e9a)
-# Prototype Delivery
-![image](https://github.com/user-attachments/assets/082fc6b8-9879-49fe-9895-d9b90a4da23b)
-![image](https://www.sefmd.org/archiveUploads/2024/2012/2012_06.jpg)
+**Deep reinforcement learning that decides when to aerate a wastewater-powered fuel cell, raising power output while cutting the energy spent on aeration.**
+
+![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
+![TensorFlow](https://img.shields.io/badge/TensorFlow-FF6F00?logo=tensorflow&logoColor=white)
+![Raspberry Pi](https://img.shields.io/badge/Raspberry%20Pi-A22846?logo=raspberrypi&logoColor=white)
+![Firebase](https://img.shields.io/badge/Firebase-FFCA28?logo=firebase&logoColor=black)
+
+## Results
+
+| Metric | AI-controlled vs. standard aeration |
+|---|---|
+| Average voltage output | **+17%** |
+| Time spent aerating | **−33%** |
+| Statistical significance | Confirmed with an independent t-test |
+| Mean episode reward of the RL agent | **+16.14** |
+
+Data came from repeated trials on a physical two-chamber fuel cell over **four months**.
+
+**Recognition:** National STEM Champion (Environmental Stewardship), GENIUS Olympiad Gold Medal in Science & Energy (1 of 20 golds from 2,723 projects in 70+ countries), and a NASA award.
+
+## The problem
+
+A microbial fuel cell (MFC) uses bacteria to turn the organic matter in wastewater into electricity while cleaning the water. Its cathode needs oxygen, so it is aerated with an air pump. Too little aeration starves the reaction and output drops. Too much wastes the very electricity the cell produces. Most setups run the pump on a fixed schedule and get neither right.
+
+This project replaces the fixed schedule with an agent that learns from live sensor data when aeration actually helps.
+
+## How it works
+
+```mermaid
+flowchart LR
+    A[Two-chamber MFC] -->|voltage, temperature, humidity, pH| B[Raspberry Pi<br/>sensor hub]
+    B -->|readings| F[(Firebase)]
+    B <-->|TCP sockets| C[Control computer<br/>DQN agent]
+    C -->|aerate on / off| B
+    B -->|relay| D[Air pump]
+    D --> A
+```
+
+1. **Sensing.** A Raspberry Pi reads the cell's voltage along with temperature, humidity and pH in real time and logs every reading to a Google Firebase database.
+2. **Decision.** A control computer requests the latest readings over a TCP socket and passes them to the reinforcement learning agent.
+3. **Action.** The agent chooses to switch the aerator on or off for the next 60 seconds. The command goes back to the Pi, which drives the air pump through a relay.
+4. **Learning.** After each step the agent is rewarded when the cell's output rises and penalized when it falls, so over time it learns which conditions call for aeration.
+
+### The reinforcement learning agent
+
+| Component | Design |
+|---|---|
+| Environment | Custom OpenAI Gym environment (`MFCEnv`) wrapping the physical cell |
+| State | 4 live sensor readings |
+| Actions | Aerator off / aerator on, held for 60 seconds |
+| Reward | +1 if output increased over the step, −1 otherwise |
+| Algorithm | Deep Q-Network (DQN) from keras-rl |
+| Q-network | LSTM (24 units) → Dense (24) → Dense (24) → 2 Q-values |
+| Exploration | Boltzmann (softmax) policy |
+| Training | Adam optimizer (learning rate 1e-3), soft target updates (τ = 0.01), 540 real-time steps (about 9 hours per run) |
+
+Because every step happens on real hardware in real time, the agent was designed to learn from a small number of interactions instead of millions of simulated ones.
+
+## Hardware
+
+- Two-chamber microbial fuel cell built for this project
+- Raspberry Pi as the IoT sensor hub and relay controller
+- Voltage, temperature, humidity and pH sensors
+- Relay-switched air pump for aeration
+
+### Circuit diagram
+
+![Circuit diagram](https://github.com/user-attachments/assets/6231cb57-40c1-41dc-ab30-5c61c2e49e9a)
+
+### Prototype
+
+![Prototype](https://github.com/user-attachments/assets/082fc6b8-9879-49fe-9895-d9b90a4da23b)
+
+![Project at the Science and Engineering Fair of Metro Detroit, 2024](https://www.sefmd.org/archiveUploads/2024/2012/2012_06.jpg)
+
+## Repository structure
+
+```
+external_computer/
+├── full_rl_model.ipynb   # Gym environment, DQN agent, training loop
+├── comm.py               # Socket commands: read sensors, switch aerator on/off
+├── server.py             # Socket server used to test the link to the Pi
+└── client.py             # Socket client used to test the link to the Pi
+```
+
+## Running it
+
+The notebook controls a live fuel cell, so it needs the hardware on the same network.
+
+```bash
+pip install tensorflow keras-rl2 gym numpy
+jupyter notebook external_computer/full_rl_model.ipynb
+```
+
+Before running, set the Raspberry Pi and control computer IP addresses in `comm.py` to match your network.
+
+## Abstract
+
+This study investigates the efficiency of microbial fuel cells in generating electricity from wastewater using a novel IoT-based, AI-driven aeration control system. Existing approaches control aeration poorly, which either wastes electricity on aeration or holds back generation. A low-cost Raspberry Pi IoT system was built to track temperature, humidity, pH and voltage in real time while harvesting renewable energy from a two-chamber MFC with relay-operated aeration. Data from multiple trials over four months were stored in Google Firebase. A reinforcement learning model with an LSTM network was developed to optimize aeration for electricity production. An independent t-test confirmed a significant difference between AI-driven and conventional aeration: AI-driven aeration increased average voltage by 17% and reduced aeration time by 33.33%, with an average agent reward of +16.14. Contrary to expectation, the AI-driven system was as stable as the conventional one, possibly because of microbial adaptation. The results show that intelligent, intermittent aeration is a promising, low-cost way to improve electricity generation in wastewater treatment.
+
+## Author
+
+**Tanay Panja** · [tpanja.github.io](https://tpanja.github.io) · [GitHub](https://github.com/tpanja)
