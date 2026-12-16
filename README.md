@@ -18,7 +18,7 @@
 
 Data came from repeated trials on a physical two-chamber fuel cell over **four months**.
 
-**Recognition:** National STEM Champion (Environmental Stewardship), GENIUS Olympiad Gold Medal in Science & Energy (1 of 20 golds from 2,723 projects in 70+ countries), and a NASA award.
+**Recognition:** U.S. Presidential AI Challenge, Michigan State Winner (2026); National STEM Champion (Environmental Stewardship); GENIUS Olympiad Gold Medal in Science & Energy (1 of 20 golds from 2,723 projects in 70+ countries); and a NASA award.
 
 ## The problem
 
