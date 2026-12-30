@@ -22,9 +22,19 @@ Data came from repeated trials on a physical two-chamber fuel cell over **four m
 
 ## The problem
 
-A microbial fuel cell (MFC) uses bacteria to turn the organic matter in wastewater into electricity while cleaning the water. Its cathode needs oxygen, so it is aerated with an air pump. Too little aeration starves the reaction and output drops. Too much wastes the very electricity the cell produces. Most setups run the pump on a fixed schedule and get neither right.
+Treating wastewater takes a lot of energy, and much of it goes to aeration (pumping in air). A microbial fuel cell (MFC) offers another way: bacteria break down the waste and produce electricity as they do it.
 
-This project replaces the fixed schedule with an agent that learns from live sensor data when aeration actually helps.
+But an MFC still needs oxygen at its cathode, usually from an air pump, and most setups run that pump on a **fixed schedule**. The schedule can't respond to what's happening in the cell. Too little air limits the electricity it makes, and too much wastes energy on pumping.
+
+## My solution
+
+I replaced the fixed schedule with an AI controller. A Raspberry Pi reads the cell's voltage, temperature, humidity and pH. Every 60 seconds, a reinforcement learning agent uses those readings to turn the air pump on or off, and it learns from whether output rises or falls.
+
+Over four months of trials on a physical two-chamber cell, it raised average voltage by **17%** and cut aeration time by **33%** compared with standard aeration.
+
+## Beyond fuel cells
+
+Aeration is a major energy cost across wastewater treatment, not just in microbial fuel cells. The same approach, using live sensor data to decide when to aerate, could be adapted to conventional systems such as activated sludge tanks. That would mean rewarding the agent for water quality and energy use instead of voltage, and testing it within safe operating limits. So far, I've tested it only on a microbial fuel cell.
 
 ## How it works
 
