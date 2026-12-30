@@ -1,6 +1,6 @@
 # AI-Controlled Aeration for Microbial Fuel Cells
 
-**Deep reinforcement learning that decides when to aerate a wastewater-powered fuel cell, raising power output while cutting the energy spent on aeration.**
+**Deep reinforcement learning that decides when to aerate a wastewater-powered fuel cell, raising voltage while cutting aeration time.**
 
 ![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
 ![TensorFlow](https://img.shields.io/badge/TensorFlow-FF6F00?logo=tensorflow&logoColor=white)
