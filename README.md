@@ -97,10 +97,10 @@ external_computer/
 
 ## Running it
 
-The notebook controls a live fuel cell, so it needs the hardware on the same network.
+The notebook controls a live fuel cell, so it needs the hardware on the same network. Use Python 3.10, because keras-rl2 does not work with newer TensorFlow versions.
 
 ```bash
-pip install tensorflow keras-rl2 gym numpy
+pip install -r requirements.txt
 jupyter notebook external_computer/full_rl_model.ipynb
 ```
 
