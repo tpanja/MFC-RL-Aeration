@@ -110,6 +110,10 @@ Before running, set the Raspberry Pi and control computer IP addresses in `comm.
 
 This study investigates the efficiency of microbial fuel cells in generating electricity from wastewater using a novel IoT-based, AI-driven aeration control system. Existing approaches control aeration poorly, which either wastes electricity on aeration or holds back generation. A low-cost Raspberry Pi IoT system was built to track temperature, humidity, pH and voltage in real time while harvesting renewable energy from a two-chamber MFC with relay-operated aeration. Data from multiple trials over four months were stored in Google Firebase. A reinforcement learning model with an LSTM network was developed to optimize aeration for electricity production. An independent t-test confirmed a significant difference between AI-driven and conventional aeration: AI-driven aeration increased average voltage by 17% and reduced aeration time by 33.33%, with an average agent reward of +16.14. Contrary to expectation, the AI-driven system was as stable as the conventional one, possibly because of microbial adaptation. The results show that intelligent, intermittent aeration is a promising, low-cost way to improve electricity generation in wastewater treatment.
 
+## License
+
+The code is released under the [MIT License](LICENSE).
+
 ## Author
 
 **Tanay Panja** · [tpanja.github.io](https://tpanja.github.io) · [GitHub](https://github.com/tpanja)
