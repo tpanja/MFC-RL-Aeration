@@ -93,6 +93,11 @@ external_computer/
 ├── comm.py               # Socket commands: read sensors, switch aerator on/off
 ├── server.py             # Socket server used to test the link to the Pi
 └── client.py             # Socket client used to test the link to the Pi
+simulation/
+├── simulated_mfc.py      # Simplified fuel cell with the same states, actions and reward
+└── run_simulation.py     # Trains the agent and compares it with simple schedules
+tests/
+└── test_simulation.py    # Checks on the simulated cell
 ```
 
 ## Running it
@@ -105,6 +110,37 @@ jupyter notebook external_computer/full_rl_model.ipynb
 ```
 
 Before running, set the Raspberry Pi and control computer IP addresses in `comm.py` to match your network.
+
+## Try it without hardware
+
+`simulation/` has a simplified fuel cell, so you can run the same agent on a laptop. With Python 3.10:
+
+```bash
+pip install -r requirements.txt
+python simulation/run_simulation.py --seeds 8
+python -m pytest
+```
+
+The simulated cell is a teaching model. Its constants are plausible round numbers, not values fitted to the physical cell, so **these results say nothing directly about the real system**. Averages over 8 runs of 540 simulated minutes:
+
+| Controller | Mean voltage | Pump on |
+|---|---|---|
+| Fixed: 5 min on, 15 off | 0.473 V | 25% |
+| DQN, while training | 0.468 V | 45% |
+| Random switching | 0.467 V | 51% |
+| Fixed: 30 min on, 30 off | 0.457 V | 50% |
+| Pump always on | 0.452 V | 100% |
+| DQN, after training | 0.086 V | 10% |
+| Pump always off | 0.030 V | 0% |
+
+In simulation the agent does not learn a useful policy. While training it does about as well as random switching, and once exploration is turned off it often leaves the pump off.
+
+## Limitations
+
+- **The reward may be too weak.** It gives +1 or −1 for whether voltage rose in the last minute, not for how high it is. That can favor short rises over steady output.
+- **The inputs are not scaled.** Voltage is a much smaller number than temperature or humidity in the simulation, so the network may barely use it.
+- **Training is short.** 540 steps is very little for a DQN.
+- **A stronger comparison is needed.** The physical results above compare the agent with standard aeration. Comparing it with random switching and a tuned timer would show how much of the gain comes from learning and how much from aerating intermittently.
 
 ## Abstract
 
